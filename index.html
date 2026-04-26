@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lotus Thai Massage</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold:#C9A84C;--gold2:#E8C96A;--dark:#0A0806;--dark2:#120F09;
+  --dark3:#1C1710;--text:#F5EDD6;--text2:#B8A882;--accent:#8B6914
+}
+html{scroll-behavior:smooth}
+body{background:var(--dark);color:var(--text);font-family:'Georgia',serif;overflow-x:hidden}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;width:100%;z-index:100;padding:1.2rem 3rem;display:flex;justify-content:space-between;align-items:center;background:rgba(10,8,6,0.85);backdrop-filter:blur(12px);border-bottom:1px solid rgba(201,168,76,0.2)}
+.logo{font-size:1.4rem;letter-spacing:3px;color:var(--gold);text-transform:uppercase}
+.logo span{font-size:.7rem;display:block;letter-spacing:6px;color:var(--text2);margin-top:2px}
+.nav-links{display:flex;gap:2.5rem;list-style:none}
+.nav-links a{color:var(--text2);text-decoration:none;font-size:.85rem;letter-spacing:2px;text-transform:uppercase;transition:color .3s}
+.nav-links a:hover{color:var(--gold)}
+.nav-btn{background:transparent;border:1px solid var(--gold);color:var(--gold);padding:.5rem 1.4rem;font-size:.8rem;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .3s}
+.nav-btn:hover{background:var(--gold);color:var(--dark)}
+
+/* HERO */
+#hero{position:relative;height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+#canvas3d{position:absolute;inset:0;width:100%;height:100%}
+.hero-content{position:relative;z-index:2}
+.hero-sub{font-size:.75rem;letter-spacing:8px;text-transform:uppercase;color:var(--gold);margin-bottom:1.5rem;opacity:0;animation:fadeUp .8s .3s forwards}
+.hero-title{font-size:clamp(3rem,7vw,6rem);line-height:1.1;margin-bottom:1rem;opacity:0;animation:fadeUp .8s .6s forwards}
+.hero-title em{color:var(--gold);font-style:normal}
+.hero-desc{font-size:1rem;color:var(--text2);max-width:480px;margin:0 auto 2.5rem;line-height:1.8;opacity:0;animation:fadeUp .8s .9s forwards}
+.hero-btns{display:flex;gap:1.2rem;justify-content:center;opacity:0;animation:fadeUp .8s 1.2s forwards}
+.btn-gold{background:var(--gold);color:var(--dark);padding:.85rem 2.2rem;font-size:.85rem;letter-spacing:2px;text-transform:uppercase;border:none;cursor:pointer;transition:all .3s}
+.btn-gold:hover{background:var(--gold2)}
+.btn-outline{background:transparent;border:1px solid var(--gold);color:var(--gold);padding:.85rem 2.2rem;font-size:.85rem;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .3s}
+.btn-outline:hover{background:rgba(201,168,76,.1)}
+.scroll-hint{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);z-index:2;text-align:center;opacity:0;animation:fadeIn 1s 2s forwards}
+.scroll-hint p{font-size:.7rem;letter-spacing:4px;color:var(--text2);margin-bottom:.5rem;text-transform:uppercase}
+.scroll-line{width:1px;height:50px;background:linear-gradient(to bottom,var(--gold),transparent);margin:0 auto;animation:scrollAnim 2s 2s infinite}
+
+/* DIVIDER */
+.divider{display:flex;align-items:center;gap:1.5rem;margin:0 auto 3rem;max-width:400px}
+.divider-line{flex:1;height:1px;background:linear-gradient(to right,transparent,var(--gold),transparent)}
+.divider-icon{color:var(--gold);font-size:1.2rem}
+
+/* SECTION COMMON */
+section{padding:6rem 2rem}
+.section-inner{max-width:1100px;margin:0 auto}
+.section-tag{font-size:.7rem;letter-spacing:6px;text-transform:uppercase;color:var(--gold);text-align:center;margin-bottom:.8rem}
+.section-title{font-size:clamp(1.8rem,4vw,3rem);text-align:center;margin-bottom:1rem}
+.section-desc{text-align:center;color:var(--text2);max-width:560px;margin:0 auto 4rem;line-height:1.9;font-size:.95rem}
+
+/* ABOUT */
+#about{background:var(--dark2)}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center}
+.about-ornament{width:100%;max-width:340px;margin:0 auto;display:block}
+.about-text h3{font-size:1.5rem;margin-bottom:1.2rem;color:var(--gold)}
+.about-text p{color:var(--text2);line-height:1.9;margin-bottom:1rem;font-size:.95rem}
+.stats{display:flex;gap:2rem;margin-top:2rem}
+.stat{text-align:center}
+.stat-num{font-size:2rem;color:var(--gold);display:block}
+.stat-label{font-size:.75rem;letter-spacing:2px;text-transform:uppercase;color:var(--text2)}
+
+/* SERVICES */
+#services{background:var(--dark)}
+.services-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem}
+.service-card{background:var(--dark2);border:1px solid rgba(201,168,76,.15);padding:2.5rem;position:relative;overflow:hidden;transition:all .4s;cursor:pointer}
+.service-card::before{content:'';position:absolute;bottom:-100%;left:0;width:100%;height:3px;background:linear-gradient(to right,transparent,var(--gold),transparent);transition:bottom .4s}
+.service-card:hover{border-color:rgba(201,168,76,.4);transform:translateY(-4px)}
+.service-card:hover::before{bottom:0}
+.service-icon{font-size:2rem;margin-bottom:1.2rem}
+.service-name{font-size:1.2rem;margin-bottom:.6rem;color:var(--text)}
+.service-desc{color:var(--text2);font-size:.88rem;line-height:1.8;margin-bottom:1.5rem}
+.service-footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(201,168,76,.15);padding-top:1rem}
+.service-price{color:var(--gold);font-size:1.1rem}
+.service-duration{color:var(--text2);font-size:.8rem;letter-spacing:1px}
+
+/* BOOKING */
+#booking{background:var(--dark3)}
+.booking-wrap{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start}
+.booking-info h3{font-size:1.4rem;color:var(--gold);margin-bottom:1rem}
+.booking-info p{color:var(--text2);line-height:1.9;margin-bottom:1.5rem;font-size:.9rem}
+.booking-feature{display:flex;align-items:center;gap:.8rem;margin-bottom:.8rem;color:var(--text2);font-size:.88rem}
+.booking-feature::before{content:'✦';color:var(--gold);font-size:.7rem}
+.booking-form{background:var(--dark2);border:1px solid rgba(201,168,76,.2);padding:2.5rem}
+.form-title{font-size:1.1rem;margin-bottom:2rem;color:var(--gold);letter-spacing:1px}
+.form-group{margin-bottom:1.4rem}
+.form-group label{display:block;font-size:.75rem;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin-bottom:.5rem}
+.form-group input,.form-group select,.form-group textarea{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(201,168,76,.2);color:var(--text);padding:.75rem 1rem;font-size:.9rem;outline:none;transition:border-color .3s;font-family:'Georgia',serif}
+.form-group input:focus,.form-group select,.form-group textarea:focus{border-color:var(--gold)}
+.form-group select{cursor:pointer}
+.form-group select option{background:var(--dark2)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+#bookingMsg{margin-top:1rem;font-size:.85rem;color:var(--gold);min-height:1.2rem}
+
+/* AI CHAT */
+#chat-section{background:var(--dark)}
+.chat-wrap{max-width:700px;margin:0 auto}
+.chat-box{background:var(--dark2);border:1px solid rgba(201,168,76,.2);min-height:320px;max-height:420px;overflow-y:auto;padding:1.5rem;margin-bottom:1rem;display:flex;flex-direction:column;gap:1rem}
+.msg{max-width:80%;padding:.9rem 1.2rem;line-height:1.7;font-size:.9rem;border-radius:2px}
+.msg.ai{background:rgba(201,168,76,.08);border-left:2px solid var(--gold);align-self:flex-start;color:var(--text)}
+.msg.user{background:rgba(201,168,76,.15);align-self:flex-end;color:var(--text);text-align:right}
+.msg-sender{font-size:.7rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:.4rem;opacity:.6}
+.chat-input-row{display:flex;gap:.8rem}
+.chat-input-row input{flex:1;background:rgba(255,255,255,.04);border:1px solid rgba(201,168,76,.25);color:var(--text);padding:.85rem 1.2rem;font-family:'Georgia',serif;font-size:.9rem;outline:none}
+.chat-input-row input:focus{border-color:var(--gold)}
+.chat-input-row input::placeholder{color:var(--text2)}
+.chat-send{background:var(--gold);border:none;color:var(--dark);padding:.85rem 1.6rem;font-size:.8rem;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:background .3s;white-space:nowrap}
+.chat-send:hover{background:var(--gold2)}
+.chat-send:disabled{opacity:.5;cursor:not-allowed}
+.quick-btns{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem}
+.quick-btn{background:transparent;border:1px solid rgba(201,168,76,.25);color:var(--text2);padding:.4rem .9rem;font-size:.78rem;cursor:pointer;transition:all .3s}
+.quick-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+/* GALLERY */
+#gallery{background:var(--dark2)}
+.gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.gallery-item{position:relative;overflow:hidden;aspect-ratio:4/3;cursor:pointer}
+.gallery-item svg{width:100%;height:100%;transition:transform .5s}
+.gallery-item:hover svg{transform:scale(1.05)}
+.gallery-overlay{position:absolute;inset:0;background:rgba(0,0,0,.4);opacity:0;transition:opacity .3s;display:flex;align-items:center;justify-content:center}
+.gallery-item:hover .gallery-overlay{opacity:1}
+.gallery-overlay span{color:var(--gold);font-size:.75rem;letter-spacing:4px;text-transform:uppercase}
+
+/* CONTACT */
+#contact{background:var(--dark)}
+.contact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;text-align:center}
+.contact-item{padding:2.5rem 1.5rem;border:1px solid rgba(201,168,76,.15);transition:border-color .3s}
+.contact-item:hover{border-color:rgba(201,168,76,.4)}
+.contact-icon{font-size:1.5rem;margin-bottom:1rem}
+.contact-label{font-size:.7rem;letter-spacing:3px;text-transform:uppercase;color:var(--text2);margin-bottom:.5rem}
+.contact-val{color:var(--gold);font-size:.95rem}
+
+/* FOOTER */
+footer{background:var(--dark2);border-top:1px solid rgba(201,168,76,.15);padding:2rem;text-align:center}
+footer p{color:var(--text2);font-size:.8rem;letter-spacing:1px}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scrollAnim{0%{opacity:1;transform:scaleY(1)}100%{opacity:0;transform:scaleY(0);transform-origin:top}}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .8s,transform .8s}
+.reveal.visible{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Lotus<span>Thai Massage</span></div>
+  <ul class="nav-links">
+    <li><a href="#about">О нас</a></li>
+    <li><a href="#services">Услуги</a></li>
+    <li><a href="#chat-section">Консультант</a></li>
+    <li><a href="#booking">Запись</a></li>
+    <li><a href="#contact">Контакты</a></li>
+  </ul>
+  <button class="nav-btn" onclick="document.getElementById('booking').scrollIntoView({behavior:'smooth'})">Записаться</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="canvas3d"></canvas>
+  <div class="hero-content">
+    <p class="hero-sub">Традиционный тайский массаж</p>
+    <h1 class="hero-title">Искусство<br><em>исцеления</em><br>тела и духа</h1>
+    <p class="hero-desc">Погрузитесь в тысячелетнюю традицию тайского массажа. Гармония, баланс и глубокое расслабление.</p>
+    <div class="hero-btns">
+      <button class="btn-gold" onclick="document.getElementById('booking').scrollIntoView({behavior:'smooth'})">Записаться на сеанс</button>
+      <button class="btn-outline" onclick="document.getElementById('services').scrollIntoView({behavior:'smooth'})">Наши услуги</button>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <p>Прокрутите</p>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-inner">
+    <div class="about-grid">
+      <div>
+        <svg class="about-ornament" viewBox="0 0 340 340" xmlns="http://www.w3.org/2000/svg">
+          <defs><radialGradient id="og" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#C9A84C" stop-opacity=".15"/><stop offset="100%" stop-color="#C9A84C" stop-opacity="0"/></radialGradient></defs>
+          <circle cx="170" cy="170" r="160" fill="url(#og)"/>
+          <circle cx="170" cy="170" r="155" fill="none" stroke="#C9A84C" stroke-width=".5" stroke-dasharray="4 8"/>
+          <circle cx="170" cy="170" r="120" fill="none" stroke="#C9A84C" stroke-width=".5" opacity=".4"/>
+          <circle cx="170" cy="170" r="80" fill="none" stroke="#C9A84C" stroke-width=".5" opacity=".3"/>
+          <g transform="translate(170,170)">
+            <g id="petals">
+              <ellipse cx="0" cy="-95" rx="22" ry="42" fill="#C9A84C" opacity=".25" transform="rotate(0)"/>
+              <ellipse cx="0" cy="-95" rx="22" ry="42" fill="#C9A84C" opacity=".25" transform="rotate(45)"/>
+              <ellipse cx="0" cy="-95" rx="22" ry="42" fill="#C9A84C" opacity=".25" transform="rotate(90)"/>
+              <ellipse cx="0" cy="-95" rx="22" ry="42" fill="#C9A84C" opacity=".25" transform="rotate(135)"/>
+              <ellipse cx="0" cy="-95" rx="22" ry="42" fill="#C9A84C" opacity=".25" transform="rotate(180)"/>
+              <ellipse cx="0" cy="-95" rx="22" ry="42" fill="#C9A84C" opacity=".25" transform="rotate(225)"/>
+              <ellipse cx="0" cy="-95" rx="22" ry="42" fill="#C9A84C" opacity=".25" transform="rotate(270)"/>
+              <ellipse cx="0" cy="-95" rx="22" ry="42" fill="#C9A84C" opacity=".25" transform="rotate(315)"/>
+            </g>
+            <circle cx="0" cy="0" r="35" fill="#C9A84C" opacity=".15"/>
+            <circle cx="0" cy="0" r="22" fill="#C9A84C" opacity=".3"/>
+            <text x="0" y="6" text-anchor="middle" font-size="18" fill="#C9A84C" font-family="Georgia">✦</text>
+          </g>
+          <text x="170" y="318" text-anchor="middle" font-size="10" fill="#C9A84C" letter-spacing="6" font-family="Georgia" opacity=".6">LOTUS THAI</text>
+        </svg>
+      </div>
+      <div class="about-text reveal">
+        <p style="font-size:.75rem;letter-spacing:5px;text-transform:uppercase;color:var(--gold);margin-bottom:.8rem">О нас</p>
+        <h2 style="font-size:2rem;margin-bottom:1.5rem">Традиция,<br>передаваемая веками</h2>
+        <p>Lotus Thai Massage — это место, где древние техники тайского массажа встречаются с современным комфортом. Наши мастера прошли обучение в лучших школах Таиланда.</p>
+        <p>Мы верим, что истинное здоровье — это гармония тела, разума и духа. Каждый сеанс — это уникальное путешествие к вашему внутреннему равновесию.</p>
+        <div class="stats">
+          <div class="stat"><span class="stat-num">12+</span><span class="stat-label">Лет опыта</span></div>
+          <div class="stat"><span class="stat-num">5000+</span><span class="stat-label">Клиентов</span></div>
+          <div class="stat"><span class="stat-num">8</span><span class="stat-label">Мастеров</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-inner">
+    <p class="section-tag reveal">Наши услуги</p>
+    <h2 class="section-title reveal">Виды массажа</h2>
+    <p class="section-desc reveal">Выберите программу, которая подойдёт именно вам</p>
+    <div class="services-grid">
+      <div class="service-card reveal">
+        <div class="service-icon">🪷</div>
+        <div class="service-name">Традиционный тайский</div>
+        <div class="service-desc">Классическая техника сухого массажа с элементами йоги и акупрессуры. Восстанавливает энергетические каналы тела.</div>
+        <div class="service-footer"><span class="service-price">от 3 500 ₽</span><span class="service-duration">60 / 90 / 120 мин</span></div>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">🌺</div>
+        <div class="service-name">Массаж с маслами</div>
+        <div class="service-desc">Нежное расслабляющее воздействие с натуральными тайскими маслами жасмина и лотоса. Питает кожу и снимает стресс.</div>
+        <div class="service-footer"><span class="service-price">от 4 000 ₽</span><span class="service-duration">60 / 90 мин</span></div>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">🔥</div>
+        <div class="service-name">Горячие травяные шары</div>
+        <div class="service-desc">Массаж с горячими шарами из тайских трав. Снимает мышечное напряжение, улучшает кровообращение и выводит токсины.</div>
+        <div class="service-footer"><span class="service-price">от 5 000 ₽</span><span class="service-duration">90 / 120 мин</span></div>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">👁️</div>
+        <div class="service-name">Массаж головы и лица</div>
+        <div class="service-desc">Точечный массаж головы, шеи и лица. Снимает головную боль, улучшает сон и омолаживает кожу лица.</div>
+        <div class="service-footer"><span class="service-price">от 2 500 ₽</span><span class="service-duration">45 / 60 мин</span></div>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">💆</div>
+        <div class="service-name">SPA-ритуал «Будда»</div>
+        <div class="service-desc">Комплексная программа: скраб, масляный массаж и медитация. Полное обновление тела и духа.</div>
+        <div class="service-footer"><span class="service-price">от 7 500 ₽</span><span class="service-duration">150 / 180 мин</span></div>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">👫</div>
+        <div class="service-name">Массаж для двоих</div>
+        <div class="service-desc">Расслабляющий сеанс в паре. Идеален для влюблённых и близких людей. Создайте незабываемые воспоминания вместе.</div>
+        <div class="service-footer"><span class="service-price">от 8 000 ₽</span><span class="service-duration">90 / 120 мин</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI CHAT -->
+<section id="chat-section">
+  <div class="section-inner">
+    <p class="section-tag reveal">ИИ-консультант</p>
+    <h2 class="section-title reveal">Подберём массаж для вас</h2>
+    <p class="section-desc reveal">Расскажите о своём состоянии или желаниях — наш ИИ-консультант поможет выбрать идеальную программу</p>
+    <div class="chat-wrap reveal">
+      <div class="quick-btns">
+        <button class="quick-btn" onclick="sendQuick('Хочу снять стресс и расслабиться')">Снять стресс</button>
+        <button class="quick-btn" onclick="sendQuick('Болит спина и шея, что посоветуете?')">Боль в спине</button>
+        <button class="quick-btn" onclick="sendQuick('Хочу улучшить состояние кожи')">Состояние кожи</button>
+        <button class="quick-btn" onclick="sendQuick('Какой массаж подойдёт для первого раза?')">Первый раз</button>
+        <button class="quick-btn" onclick="sendQuick('Что такое массаж с травяными шарами?')">Травяные шары</button>
+      </div>
+      <div class="chat-box" id="chatBox">
+        <div class="msg ai"><div class="msg-sender">Консультант Lotus</div>Здравствуйте! Я помогу подобрать идеальный массаж именно для вас. Расскажите, что вас беспокоит или чего вы хотите достичь — расслабления, снятия боли, омоложения?</div>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="Напишите ваш вопрос..." onkeydown="if(event.key==='Enter')sendChat()"/>
+        <button class="chat-send" id="sendBtn" onclick="sendChat()">Отправить</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKING -->
+<section id="booking">
+  <div class="section-inner">
+    <p class="section-tag reveal">Запись</p>
+    <h2 class="section-title reveal">Забронировать сеанс</h2>
+    <div class="booking-wrap reveal">
+      <div class="booking-info">
+        <h3>Ваш путь к гармонии начинается здесь</h3>
+        <p>Мы находимся в самом сердце города. Наши мастера готовы принять вас ежедневно с 10:00 до 22:00.</p>
+        <div class="booking-feature">Подтверждение записи в течение 15 минут</div>
+        <div class="booking-feature">Бесплатная отмена за 2 часа</div>
+        <div class="booking-feature">Первый визит — скидка 15%</div>
+        <div class="booking-feature">Подарочные сертификаты</div>
+        <div class="booking-feature">Парковка для гостей</div>
+      </div>
+      <div class="booking-form">
+        <p class="form-title">✦ Онлайн-запись</p>
+        <div class="form-grid">
+          <div class="form-group"><label>Имя</label><input type="text" id="bName" placeholder="Ваше имя"/></div>
+          <div class="form-group"><label>Телефон</label><input type="tel" id="bPhone" placeholder="+7 (___) ___-__-__"/></div>
+        </div>
+        <div class="form-group"><label>Вид массажа</label>
+          <select id="bService">
+            <option>Традиционный тайский (60 мин)</option>
+            <option>Традиционный тайский (90 мин)</option>
+            <option>Массаж с маслами (60 мин)</option>
+            <option>Горячие травяные шары (90 мин)</option>
+            <option>Массаж головы и лица (45 мин)</option>
+            <option>SPA-ритуал «Будда» (150 мин)</option>
+            <option>Массаж для двоих (90 мин)</option>
+          </select>
+        </div>
+        <div class="form-grid">
+          <div class="form-group"><label>Дата</label><input type="date" id="bDate"/></div>
+          <div class="form-group"><label>Время</label>
+            <select id="bTime">
+              <option>10:00</option><option>11:00</option><option>12:00</option><option>13:00</option>
+              <option>14:00</option><option>15:00</option><option>16:00</option><option>17:00</option>
+              <option>18:00</option><option>19:00</option><option>20:00</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-gold" style="width:100%;margin-top:.5rem" onclick="submitBooking()">Подтвердить запись</button>
+        <div id="bookingMsg"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="section-inner">
+    <p class="section-tag reveal">Атмосфера</p>
+    <h2 class="section-title reveal">Наш салон</h2>
+    <div class="gallery-grid reveal">
+      <div class="gallery-item">
+        <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="300" fill="#1C1710"/>
+          <rect x="0" y="0" width="400" height="300" fill="url(#g1)" opacity=".6"/>
+          <defs><radialGradient id="g1" cx="50%" cy="50%" r="60%"><stop offset="0%" stop-color="#C9A84C" stop-opacity=".2"/><stop offset="100%" stop-color="#0A0806" stop-opacity=".8"/></radialGradient></defs>
+          <ellipse cx="200" cy="120" rx="60" ry="80" fill="none" stroke="#C9A84C" stroke-width=".5" opacity=".5"/>
+          <ellipse cx="200" cy="120" rx="35" ry="55" fill="#C9A84C" opacity=".08"/>
+          <circle cx="200" cy="120" r="20" fill="#C9A84C" opacity=".15"/>
+          <text x="200" y="240" text-anchor="middle" font-size="11" fill="#C9A84C" letter-spacing="4" font-family="Georgia" opacity=".7">ЗОНА МАССАЖА</text>
+        </svg>
+        <div class="gallery-overlay"><span>Кабинет №1</span></div>
+      </div>
+      <div class="gallery-item">
+        <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="300" fill="#120F09"/>
+          <defs><radialGradient id="g2" cx="30%" cy="40%" r="50%"><stop offset="0%" stop-color="#8B6914" stop-opacity=".3"/><stop offset="100%" stop-color="#0A0806" stop-opacity=".9"/></radialGradient></defs>
+          <rect width="400" height="300" fill="url(#g2)"/>
+          <circle cx="200" cy="130" r="70" fill="none" stroke="#C9A84C" stroke-width=".5" stroke-dasharray="3 6" opacity=".6"/>
+          <circle cx="200" cy="130" r="45" fill="none" stroke="#C9A84C" stroke-width=".5" opacity=".4"/>
+          <circle cx="200" cy="130" r="20" fill="#C9A84C" opacity=".12"/>
+          <text x="200" y="240" text-anchor="middle" font-size="11" fill="#C9A84C" letter-spacing="4" font-family="Georgia" opacity=".7">ЗОНА РЕЛАКС</text>
+        </svg>
+        <div class="gallery-overlay"><span>Зона отдыха</span></div>
+      </div>
+      <div class="gallery-item">
+        <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="300" fill="#1C1710"/>
+          <defs><linearGradient id="g3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#C9A84C" stop-opacity=".15"/><stop offset="100%" stop-color="#0A0806" stop-opacity=".9"/></linearGradient></defs>
+          <rect width="400" height="300" fill="url(#g3)"/>
+          <g transform="translate(200,130)">
+            <ellipse cx="0" cy="-50" rx="15" ry="28" fill="#C9A84C" opacity=".2" transform="rotate(0)"/>
+            <ellipse cx="0" cy="-50" rx="15" ry="28" fill="#C9A84C" opacity=".2" transform="rotate(60)"/>
+            <ellipse cx="0" cy="-50" rx="15" ry="28" fill="#C9A84C" opacity=".2" transform="rotate(120)"/>
+            <ellipse cx="0" cy="-50" rx="15" ry="28" fill="#C9A84C" opacity=".2" transform="rotate(180)"/>
+            <ellipse cx="0" cy="-50" rx="15" ry="28" fill="#C9A84C" opacity=".2" transform="rotate(240)"/>
+            <ellipse cx="0" cy="-50" rx="15" ry="28" fill="#C9A84C" opacity=".2" transform="rotate(300)"/>
+            <circle cx="0" cy="0" r="18" fill="#C9A84C" opacity=".2"/>
+          </g>
+          <text x="200" y="240" text-anchor="middle" font-size="11" fill="#C9A84C" letter-spacing="4" font-family="Georgia" opacity=".7">SPA-РИТУАЛЫ</text>
+        </svg>
+        <div class="gallery-overlay"><span>SPA-зона</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-inner">
+    <p class="section-tag reveal">Контакты</p>
+    <h2 class="section-title reveal">Как нас найти</h2>
+    <p class="section-desc reveal">Ждём вас ежедневно с 10:00 до 22:00</p>
+    <div class="contact-grid reveal">
+      <div class="contact-item">
+        <div class="contact-icon">📍</div>
+        <div class="contact-label">Адрес</div>
+        <div class="contact-val">ул. Покровка, 12<br>Москва, центр</div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📞</div>
+        <div class="contact-label">Телефон</div>
+        <div class="contact-val">+7 (495) 123-45-67</div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">✉️</div>
+        <div class="contact-label">Email</div>
+        <div class="contact-val">hello@lotus-thai.ru</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2025 Lotus Thai Massage. Все права защищены.</p>
+</footer>
+
+<script>
+/* ── THREE.JS HERO ── */
+const canvas=document.getElementById('canvas3d');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,200);
+camera.position.z=30;
+
+const resize=()=>{
+  renderer.setSize(innerWidth,innerHeight);
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+};
+resize();
+window.addEventListener('resize',resize);
+
+/* Floating lotus particles */
+const pts=[];
+for(let i=0;i<120;i++){
+  const r=Math.random()*22+3;
+  const theta=Math.random()*Math.PI*2;
+  const phi=Math.acos(2*Math.random()-1);
+  pts.push(r*Math.sin(phi)*Math.cos(theta),r*Math.sin(phi)*Math.sin(theta),r*Math.cos(phi));
+}
+const geo=new THREE.BufferGeometry();
+geo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+const mat=new THREE.PointsMaterial({color:0xC9A84C,size:.35,transparent:true,opacity:.7});
+const stars=new THREE.Points(geo,mat);
+scene.add(stars);
+
+/* Spinning rings */
+const rings=[];
+[16,12,8].forEach((r,i)=>{
+  const g=new THREE.TorusGeometry(r,.04+i*.02,8,80);
+  const m=new THREE.MeshBasicMaterial({color:0xC9A84C,transparent:true,opacity:.25-i*.06,wireframe:false});
+  const mesh=new THREE.Mesh(g,m);
+  mesh.rotation.x=Math.PI/3*(i+1);
+  mesh.rotation.y=Math.PI/4*i;
+  scene.add(mesh);
+  rings.push(mesh);
+});
+
+/* Center lotus glow */
+const sphereGeo=new THREE.SphereGeometry(1.5,32,32);
+const sphereMat=new THREE.MeshBasicMaterial({color:0xC9A84C,transparent:true,opacity:.12,wireframe:true});
+scene.add(new THREE.Mesh(sphereGeo,sphereMat));
+
+let mx=0,my=0;
+document.addEventListener('mousemove',e=>{mx=(e.clientX/innerWidth-.5)*2;my=-(e.clientY/innerHeight-.5)*2});
+
+const clock=new THREE.Clock();
+(function animate(){
+  requestAnimationFrame(animate);
+  const t=clock.getElapsedTime();
+  stars.rotation.y=t*.04;
+  stars.rotation.x=t*.02;
+  rings[0].rotation.z=t*.08;
+  rings[1].rotation.z=-t*.06;
+  rings[2].rotation.x=t*.05+Math.PI/3;
+  camera.position.x+=(mx*3-camera.position.x)*.03;
+  camera.position.y+=(my*3-camera.position.y)*.03;
+  camera.lookAt(scene.position);
+  renderer.render(scene,camera);
+})();
+
+/* ── REVEAL ON SCROLL ── */
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')});
+},{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+/* ── BOOKING ── */
+const today=new Date().toISOString().split('T')[0];
+document.getElementById('bDate').min=today;
+document.getElementById('bDate').value=today;
+
+function submitBooking(){
+  const n=document.getElementById('bName').value.trim();
+  const p=document.getElementById('bPhone').value.trim();
+  const s=document.getElementById('bService').value;
+  const d=document.getElementById('bDate').value;
+  const t=document.getElementById('bTime').value;
+  const msg=document.getElementById('bookingMsg');
+  if(!n||!p){msg.textContent='Пожалуйста, заполните имя и телефон.';msg.style.color='#E24B4A';return}
+  msg.style.color='var(--gold)';
+  msg.textContent='⏳ Отправляем запись...';
+  setTimeout(()=>{msg.textContent=`✦ Спасибо, ${n}! Ждём вас ${d} в ${t}. Подтверждение придёт по телефону.`},1200);
+}
+
+/* ── AI CHAT ── */
+const chatBox=document.getElementById('chatBox');
+const chatInput=document.getElementById('chatInput');
+const sendBtn=document.getElementById('sendBtn');
+
+const SYSTEM=`Ты — вежливый и профессиональный ИИ-консультант тайского массажного салона "Lotus Thai Massage". 
+Отвечай на русском языке. Помогай клиентам выбрать подходящий вид массажа. 
+Услуги салона:
+1. Традиционный тайский массаж (сухой, с элементами йоги) — от 3500 руб, 60/90/120 мин
+2. Массаж с маслами (жасмин, лотос) — от 4000 руб, 60/90 мин
+3. Горячие травяные шары — от 5000 руб, 90/120 мин
+4. Массаж головы и лица — от 2500 руб, 45/60 мин
+5. SPA-ритуал "Будда" (скраб+массаж+медитация) — от 7500 руб, 150/180 мин
+6. Массаж для двоих — от 8000 руб, 90/120 мин
+Работаем ежедневно 10:00-22:00. Адрес: ул. Покровка, 12, Москва. Телефон: +7 (495) 123-45-67.
+Давай тёплые, конкретные рекомендации. Ответы — 2-4 предложения, лаконично и по делу.`;
+
+let history=[];
+
+async function sendChat(){
+  const txt=chatInput.value.trim();
+  if(!txt||sendBtn.disabled)return;
+  appendMsg(txt,'user');
+  chatInput.value='';
+  sendBtn.disabled=true;
+  sendBtn.textContent='...';
+  history.push({role:'user',content:txt});
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:SYSTEM,messages:history})
+    });
+    const data=await res.json();
+    const reply=data.content?.map(b=>b.text||'').join('')||'Извините, не могу ответить прямо сейчас.';
+    history.push({role:'assistant',content:reply});
+    appendMsg(reply,'ai');
+  }catch{
+    appendMsg('Произошла ошибка. Пожалуйста, попробуйте позже или позвоните нам напрямую.','ai');
+  }
+  sendBtn.disabled=false;
+  sendBtn.textContent='Отправить';
+}
+
+function appendMsg(text,type){
+  const d=document.createElement('div');
+  d.className=`msg ${type}`;
+  d.innerHTML=`<div class="msg-sender">${type==='ai'?'Консультант Lotus':'Вы'}</div>${text}`;
+  chatBox.appendChild(d);
+  chatBox.scrollTop=chatBox.scrollHeight;
+}
+
+function sendQuick(text){chatInput.value=text;sendChat()}
+</script>
+</body>
+</html>
